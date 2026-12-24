@@ -15,6 +15,30 @@ for(const engine of [chromium,webkit]){
    await p.click('#check');await p.click('#leave');await p.reload();assert(await p.locator('#resume').isVisible());await p.click('#resume');await fit();
    await p.fill('#answer','incorrecto');await p.click('#check');await p.click('#leave');await p.locator('[data-page=review]').click();assert((await p.locator('#reviewCount').innerText()).startsWith('1'));await fit();await p.locator('[data-page=stats]').click();await fit();assert.equal(errors.length,0,errors.join('\n'));
    console.log('PASS',engine.name(),width);
+   if(width===320||width===1280){
+    await p.evaluate(()=>{state=blank();start([byId.get('advanced-0'),byId.get('advanced-1')],'exam',0)});
+    assert(await p.isHidden('#support'));
+    await p.fill('#answer',await p.evaluate(()=>current.answer));await p.click('#check');
+    assert.equal(await p.evaluate(()=>state.history.length),0);
+    await p.reload();await p.click('#resume');
+    if(!mobile){
+     await p.click('[data-page=review]');assert(await p.isHidden('#review'));await p.click('#resume');
+    }
+    await p.click('#check');await p.click('#skip');await p.click('#check');await fit();
+    const report=await p.innerText('#summaryStats');
+    assert(report.includes('50%')&&report.includes('100%'));
+    assert.equal(await p.evaluate(()=>pending().length),1);
+    await p.evaluate(()=>start([byId.get('volverse-ctx-6')],'intensive',1));
+    await p.click('#hintBtn');await fit();await p.reload();await p.click('#resume');
+    assert.equal(await p.evaluate(()=>session.hints),1);
+    await p.click('[data-value="hacerse"]');await p.click('#check');await fit();
+    assert((await p.innerText('#feedback')).includes('Correcto'));await p.click('#check');
+    await p.evaluate(()=>start([byId.get('reading-12')],'intensive',1));await fit();
+    await p.click('#hintBtn');await p.click('#hintBtn');await p.click('#hintBtn');await fit();
+    await p.click('.option');await p.click('#check');await p.click('#check');
+    assert.equal(await p.evaluate(()=>pending().length),2);
+    assert.deepEqual(errors,[]);
+   }
   }finally{await ctx.close()}
  }}finally{await browser.close()}
 }})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

@@ -1,4 +1,4 @@
-# METAMORFOSIS · 0.2
+# METAMORFOSIS · 0.3
 Independent Spanish grammar training application. The site has no runtime dependencies.
 
 ## First setup
@@ -14,5 +14,10 @@ Independent Spanish grammar training application. The site has no runtime depend
 - The source file has version metadata in the head and footer. Increment it for each approved release.
 - Run node tests/validate.cjs before committing. Browser tests: npm install --no-save --ignore-scripts playwright@1.51.1; npx playwright install --with-deps chromium webkit; node tests/mobile.cjs.
 - Do not publish if tests fail. Review workflow logs and verify the live version.
-- Existing bank: 679 exercises; authored examples only. References in the Grammar tab are for consultation, not copied exercises. For corpus imports track item ID, author, license, URL, changes, and use only materials with reuse/adaptation rights. Maintain stable identifiers.
+- Existing bank: 936 exercises; authored examples only. References in the Grammar tab are for consultation, not copied exercises. For corpus imports track item ID, author, license, URL, changes, and use only materials with reuse/adaptation rights. Maintain stable identifiers.
 - Do not store users' progress or tokens in the repository. Student progress stays in their browser.
+
+## Release 0.3
+The bank preserves all 679 original IDs. It adds 225 plural drills and 32 C1 tasks. CEFR labels are indicative. Mixed exams and intensive sessions rotate between available task types. Adaptive sessions weight skills and constructions, with higher priority for errors and review after 1, 3, 7 and 14 days. These are selection weights, not scheduled reminders.
+
+Exams are self-assessments. Results stay in the local session until completion. Answer keys ship in the static page. Unfinished 0.2 exams retain history already recorded by 0.2. Revealing the solution gives zero points. Skips count against the total grade but are excluded from attempted accuracy. Both enter review. Export progress before clearing browser data.

@@ -20,3 +20,38 @@ run("if(current.options)selected=current.answer;else $('#answer').value=current.
 run("start([items[0]],'exam',25);if(current.options)selected=current.answer;else $('#answer').value=current.answer;check();check()");assert.equal(run('session.finished'),true);assert.equal(run('session.results.length'),1);
 run("start(items.slice(0,30),'adaptive',25)");assert(run('session.current!==null'));assert.equal(run('validState(state)'),true);
 console.log('PASS: 200 unique tasks, accuracy, wrong/correct review, repeated-item resume, exam pool exhaustion, adaptive selection, serialized state.');
+
+// Release 0.3. All eight paradigms and an open-response C1 section.
+assert.equal(bank.items.length,936);
+for(const v of bank.verbs){
+ const group=bank.items.filter(q=>q.verb===v.name);
+ assert.equal(group.filter(q=>q.kind==='forma').length,90);
+ assert.equal(group.filter(q=>q.level==='C1').length,6);
+}
+for(const q of bank.items){
+ assert(!q.hint.includes('Construcción objetivo'));
+ if(q.options)assert.equal(new Set(q.options).size,q.options.length);
+ for(const a of Object.keys(q.also||{})){
+  assert(!q.options||q.options.includes(a));
+  assert(run('accepts(byId.get('+JSON.stringify(q.id)+'),'+JSON.stringify(a)+')'));
+ }
+}
+run("state=blank();start(items.slice(0,2),'exam',0);selected=current.answer;$('#answer').value=current.answer;check()");
+assert.equal(run('state.history.length'),0);
+run("check();check(true);check()");
+assert.equal(run('session.finished'),true);
+assert.equal(run('state.history.length'),2);
+assert.equal(run('pending().length'),1);
+assert(get('#summaryStats').innerHTML.includes('50%'));
+assert(get('#summaryStats').innerHTML.includes('100%'));
+run("finish()");assert.equal(run('state.history.length'),2);
+run("state=blank();start([byId.get('volverse-ctx-6')],'intensive',1);selected='hacerse';check();check()");
+assert.equal(run('pending().length'),0);
+run("start([items[0]],'intensive',1);session.hints=3;selected=current.answer;check();check()");
+assert.equal(run('pending().length'),1);
+run("state=blank();start(items.slice(0,3),'exam',0);delete session.deferred;session.results.push({id:current.id,status:'wrong',answer:'x'});record(session.results[0]);session.used.push(current.id);session.checked=true;$('#resume').onclick();check();check(true);check();check(true);check()");
+assert.equal(run('state.history.length'),3);
+console.log('PASS 0.3: bank, deferred exam, accuracy, skip, variants, hints, legacy session');
+run("state=blank();start(items,'exam',5);for(let n=0;n<5;n++){check(true);check()}");
+assert.equal(run("new Set(session.results.map(r=>byId.get(r.id).kind)).size"),5);
+assert.equal(run('state.history.length'),5);
