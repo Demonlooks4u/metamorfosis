@@ -39,6 +39,34 @@ for(const engine of [chromium,webkit]){
     assert.equal(await p.evaluate(()=>pending().length),2);
     assert.deepEqual(errors,[]);
    }
+   if(width===320||width===1280){
+    await p.evaluate(()=>{state=blank();save()});await p.reload();
+    await p.click('#compare');
+    for(let i=0;i<4;i++){
+     await p.selectOption('#pairSelect',String(i));
+     await p.click('#choices button');await fit();
+     assert((await p.innerText('#verdict')).length>10);
+     await p.click('#switchExample');await p.click('#choices button');await fit();
+    }
+    assert.equal(await p.evaluate(()=>state.history.length),0);
+    await p.click('#pairPractice');
+    assert(await p.evaluate(()=>session.pool.every(id=>['convertirse en','transformarse en'].includes(byId.get(id).verb))));
+    await p.click('#leave');
+    await p.evaluate(()=>{
+     state=blank();
+     for(const age of [0,1,2,9])state.history.push({id:'scene-ponerse-0',at:Date.now()-age*86400000,answer:'x',ok:age===9});
+     state.history.reverse();save()
+    });
+    await p.click('[data-page=stats]');await fit();
+    assert((await p.innerText('#insight')).includes('100%'));
+    assert((await p.innerText('#target')).includes('ponerse'));
+    await p.selectOption('#period','30');await fit();
+    assert.equal(await p.locator('#chart i').count(),30);
+    await p.click('#due');assert.equal(await p.evaluate(()=>current.id),'scene-ponerse-0');
+    await p.click('#skip');await p.click('#check');await p.click('#again');
+    await p.click('#quick');assert.equal(await p.evaluate(()=>session.limit),10);
+    assert.deepEqual(errors,[]);
+   }
   }finally{await ctx.close()}
  }}finally{await browser.close()}
 }})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

@@ -22,11 +22,11 @@ run("start(items.slice(0,30),'adaptive',25)");assert(run('session.current!==null
 console.log('PASS: 200 unique tasks, accuracy, wrong/correct review, repeated-item resume, exam pool exhaustion, adaptive selection, serialized state.');
 
 // Release 0.3. All eight paradigms and an open-response C1 section.
-assert.equal(bank.items.length,936);
+assert.equal(bank.items.length,1000);
 for(const v of bank.verbs){
  const group=bank.items.filter(q=>q.verb===v.name);
  assert.equal(group.filter(q=>q.kind==='forma').length,90);
- assert.equal(group.filter(q=>q.level==='C1').length,6);
+ assert.equal(group.filter(q=>q.level==="C1").length,8);
 }
 for(const q of bank.items){
  assert(!q.hint.includes('Construcción objetivo'));
@@ -55,3 +55,19 @@ console.log('PASS 0.3: bank, deferred exam, accuracy, skip, variants, hints, leg
 run("state=blank();start(items,'exam',5);for(let n=0;n<5;n++){check(true);check()}");
 assert.equal(run("new Set(session.results.map(r=>byId.get(r.id).kind)).size"),5);
 assert.equal(run('state.history.length'),5);
+
+// 0.4 course coverage and spaced review boundaries
+for(const v of bank.verbs){
+ const group=bank.items.filter(q=>q.verb===v.name);
+ assert.equal(group.length,125);
+ assert.equal(group.filter(q=>q.id.startsWith('scene-')).length,8);
+}
+run("state=blank();state.history=[{id:items[0].id,at:0,ok:true,answer:'test'}]");
+assert.equal(run('dueList(86400000-1).length'),0);
+assert.equal(run('dueList(86400000).length'),1);
+run("state.history.push({...state.history[0],at:86400000})");
+assert.equal(run('dueList(4*86400000-1).length'),0);
+assert.equal(run('dueList(4*86400000).length'),1);
+run('state.history.push({...state.history[0],at:4*86400000,hints:1})');
+assert.equal(run('dueList(4*86400000).length'),1);
+console.log('PASS 0.4: 1000 tasks and review intervals');
