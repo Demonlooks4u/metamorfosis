@@ -33,7 +33,7 @@ const server=http.createServer((req,res)=>{
    await p.reload();await p.click('#resume');
    assert.equal(await p.evaluate(()=>current.id),id);
    await p.click('#skip');await p.click('#check');await p.click('#leave');
-   await p.click('[data-page=stats]');
+   if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('[data-page=stats]');
    assert.equal(await p.locator('.skill').count(),5);
    assert((await p.innerText('#coverage')).startsWith('2 de 1500'));
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

@@ -8,12 +8,14 @@ for(const engine of [chromium,webkit]){
   const mobile=width<650;const ctx=await browser.newContext({viewport:{width,height:mobile?700:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
   try{const p=await ctx.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
    const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+width);
-   await fit();await p.selectOption('#kind','forma');await p.selectOption('#length','25');await p.click('#start');await fit();
+   await fit();assert(await p.isHidden('#menu'));assert(await p.isHidden('#kind'));
+   await p.click('#size');await p.reload();assert(await p.evaluate(()=>document.body.classList.contains('large')));await fit();
+   await p.click('#settings summary');await fit();await p.selectOption('#kind','forma');await p.selectOption('#length','25');await p.click('#start');await fit();
    if(mobile)assert(await p.locator('body').evaluate(e=>e.classList.contains('training-mobile')));
-   await p.locator('#accentKeys button').first().click();assert.equal(await p.locator('#answer').inputValue(),'á');
+   await p.click('#accentKeys summary');await p.locator('#accentKeys button').first().click();assert.equal(await p.locator('#answer').inputValue(),'á');
    await p.fill('#answer',await p.evaluate(()=>current.answer));await p.click('#check');await p.locator('#feedback').waitFor({state:'visible'});assert((await p.locator('#feedback').innerText()).includes('Correcto'));await fit();
    await p.click('#check');await p.click('#leave');await p.reload();assert(await p.locator('#resume').isVisible());await p.click('#resume');await fit();
-   await p.fill('#answer','incorrecto');await p.click('#check');await p.click('#leave');await p.locator('[data-page=review]').click();assert((await p.locator('#reviewCount').innerText()).startsWith('1'));await fit();await p.locator('[data-page=stats]').click();await fit();assert.equal(errors.length,0,errors.join('\n'));
+   await p.fill('#answer','incorrecto');await p.click('#check');await p.click('#leave');if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.locator('[data-page=review]').click();assert((await p.locator('#reviewCount').innerText()).startsWith('1'));await fit();if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.locator('[data-page=stats]').click();await fit();assert.equal(errors.length,0,errors.join('\n'));
    console.log('PASS',engine.name(),width);
    if(width===320||width===1280){
     await p.evaluate(()=>{state=blank();start([byId.get('advanced-0'),byId.get('advanced-1')],'exam',0)});
@@ -22,7 +24,7 @@ for(const engine of [chromium,webkit]){
     assert.equal(await p.evaluate(()=>state.history.length),0);
     await p.reload();await p.click('#resume');
     if(!mobile){
-     await p.click('[data-page=review]');assert(await p.isHidden('#review'));await p.click('#resume');
+     if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('[data-page=review]');assert(await p.isHidden('#review'));await p.click('#resume');
     }
     await p.click('#check');await p.click('#skip');await p.click('#check');await fit();
     const report=await p.innerText('#summaryStats');
@@ -41,7 +43,7 @@ for(const engine of [chromium,webkit]){
    }
    if(width===320||width===1280){
     await p.evaluate(()=>{state=blank();save()});await p.reload();
-    await p.click('#compare');
+    if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('#compare');
     for(let i=0;i<4;i++){
      await p.selectOption('#pairSelect',String(i));
      await p.click('#choices button');await fit();
@@ -57,7 +59,7 @@ for(const engine of [chromium,webkit]){
      for(const age of [0,1,2,9])state.history.push({id:'scene-ponerse-0',at:Date.now()-age*86400000,answer:'x',ok:age===9});
      state.history.reverse();save()
     });
-    await p.click('[data-page=stats]');await fit();
+    if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('[data-page=stats]');await fit();
     assert((await p.innerText('#insight')).includes('100%'));
     assert((await p.innerText('#target')).includes('ponerse'));
     await p.selectOption('#period','30');await fit();
@@ -69,15 +71,15 @@ for(const engine of [chromium,webkit]){
    }
    if(width===320||width===1280){
     await p.evaluate(()=>{state=blank();save()});await p.reload();
-    await p.click('#pathGo');assert(await p.isHidden('#support'));
+    if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('#pathGo');assert(await p.isHidden('#support'));
     await p.click('#skip');await p.click('#check');await p.reload();
-    await p.click('#pathGo');assert.equal(await p.evaluate(()=>session.results.length),1);
+    if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('#pathGo');assert.equal(await p.evaluate(()=>session.results.length),1);
     await p.evaluate(()=>{for(let i=1;i<32;i++){selected=current.answer;$('#answer').value=current.answer;check();check()}});
     await p.click('#openPath');await fit();
     assert.equal(await p.locator('.pathRow').count(),8);
-    await p.click('#pathGo');assert.equal(await p.evaluate(()=>session.limit),6);
+    if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('#pathGo');assert.equal(await p.evaluate(()=>session.limit),6);
     await p.evaluate(()=>{for(let i=0;i<6;i++){selected=current.answer;$('#answer').value=current.answer;check();check()}});
-    await p.reload();assert((await p.innerText('#pathTitle')).includes('1 / 8'));
+    await p.reload();await p.click('#menuToggle');assert((await p.innerText('#pathTitle')).includes('1 / 8'));
     assert.deepEqual(errors,[]);
    }
   }finally{await ctx.close()}

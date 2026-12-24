@@ -1,4 +1,4 @@
-# METAMORFOSIS · 0.6.1
+# METAMORFOSIS · 0.6.2
 Independent Spanish grammar training application. The site has no runtime dependencies.
 
 ## First setup
@@ -39,3 +39,6 @@ Run node tests/language.cjs for editorial regression checks, then node tests/off
 This patch preserves all 1500 IDs, primary answers and the v1 storage key. Scores already recorded are historical and are not recalculated when an alternative is added. An unreadable progress record blocks automatic local writes until a valid import. Export the current session before leaving if a storage warning appears.
 
 Before release, run node tests/validate.cjs and node tests/language.cjs, then node tests/mobile.cjs and node tests/offline.cjs with the Playwright version in the workflow. Verify the served HTML, worker and manifest after Pages deployment. For rollback, restore the tracked files from e991a1f in a new commit, run the same checks and publish via main. Do not clear site data. Reopen online after deployment to activate the restored worker. External references require connectivity.
+
+## 0.6.2 interface
+The main action starts ten mixed questions or resumes the unfinished session. Personalizar práctica exposes the original controls. Menú contains navigation, the learning path and installation help. A+ toggles larger text and remembers the preference locally. Tildes y ñ opens the on-screen accent keys. No exercise or scoring changes.
