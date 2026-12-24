@@ -1,7 +1,7 @@
 // The cache is specific to this Pages directory. Other projects share the origin.
 const root=self.registration.scope;
 const prefix='metamorfosis:'+root+':';
-const release=prefix+'0.6.0';
+const release=prefix+'0.6.1';
 const home=new URL('index.html',root).href;
 const assets=['manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable.png','apple-touch-icon.png'].map(f=>new URL(f,root).href);
 

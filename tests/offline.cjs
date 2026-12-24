@@ -39,6 +39,10 @@ const server=http.createServer((req,res)=>{
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    unavailable=false;if(engine===chromium)await ctx.setOffline(false);
    await p.goto(url+'index.html');assert.equal(await p.evaluate(()=>state.history.length),2);
+   await p.evaluate(()=>localStorage.setItem(KEY,'{broken'));
+   await p.reload();assert(await p.isVisible('#storageWarning'));
+   await p.click('#quick');await p.click('#skip');
+   assert.equal(await p.evaluate(()=>localStorage.getItem(KEY)),'{broken');
    console.log('PASS offline reload, assets, resume, analytics and reconnection',engine.name());
   }finally{await browser.close()}
  }

@@ -53,3 +53,12 @@ for(const q of items){
 }
 assert.equal(checked,1092);
 console.log('PASS',items.length,'cards,',checked,'morphology keys and 100 linked scenarios');
+for(const q of items){
+ if(/\btú\b/iu.test(q.prompt))assert(!q.prompt.includes('de la que era antes'),q.id);
+ if(q.kind==='error'&&!q.case)assert(q.explain.includes(q.prompt.replace(/\[.*?\]/,q.answer)),q.id);
+ if(q.kind==='contexto'&&q.case)assert(q.hint.includes(q.verb),q.id);
+}
+assert(byId.get('hacerse-ctx-4').also['pasar a ser']);
+assert(byId.get('advanced-3').also['se habría hecho']);
+const version=html.match(/<meta name="version" content="([^"]+)"/)[1];
+assert(require('node:fs').readFileSync('sw.js','utf8').includes("prefix+'"+version+"'"));

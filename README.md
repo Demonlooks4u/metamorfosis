@@ -1,4 +1,4 @@
-# METAMORFOSIS · 0.6
+# METAMORFOSIS · 0.6.1
 Independent Spanish grammar training application. The site has no runtime dependencies.
 
 ## First setup
@@ -34,3 +34,8 @@ The optional diagnostic samples four skills for each construction, using the exi
 Serve the root over HTTPS or localhost. The manifest, worker and icons use relative paths for GitHub Pages. The entire bank is embedded in index.html. The worker stores only the app shell and static assets, with network-first navigation and cached fallback. Bump the worker release and HTML version together. No user answers are stored in the Cache API. Browser storage may be cleared or isolated between the installed app and a tab. Export progress first and import a copy if needed. Links to external readings require a network connection.
 
 Run node tests/language.cjs for editorial regression checks, then node tests/offline.cjs with Playwright for offline recovery. The language tests check all cards structurally and 1092 morphology keys against fixed paradigms. They do not determine the acceptability of every possible Spanish interpretation. Skill bars use all attempts including skips. The accuracy above the chart excludes skips.
+
+## 0.6.1 maintenance
+This patch preserves all 1500 IDs, primary answers and the v1 storage key. Scores already recorded are historical and are not recalculated when an alternative is added. An unreadable progress record blocks automatic local writes until a valid import. Export the current session before leaving if a storage warning appears.
+
+Before release, run node tests/validate.cjs and node tests/language.cjs, then node tests/mobile.cjs and node tests/offline.cjs with the Playwright version in the workflow. Verify the served HTML, worker and manifest after Pages deployment. For rollback, restore the tracked files from e991a1f in a new commit, run the same checks and publish via main. Do not clear site data. Reopen online after deployment to activate the restored worker. External references require connectivity.
