@@ -4,7 +4,7 @@ const files=['index.html','manifest.webmanifest','sw.js','apple-touch-icon.png',
 const types={webmanifest:'application/manifest+json',js:'application/javascript',html:'text/html; charset=utf-8',png:'image/png'};
 let unavailable=false;
 const server=http.createServer((req,res)=>{
- if(unavailable){res.writeHead(503);return res.end()}
+ if(unavailable){req.socket.destroy();return}
  const path=req.url.split('?')[0], file=path.slice('/metamorfosis/'.length)||'index.html';
  if(!path.startsWith('/metamorfosis/')||!files.includes(file)){res.writeHead(404);return res.end()}
  res.setHeader('content-type',types[file.split('.').at(-1)]);
@@ -27,7 +27,9 @@ const server=http.createServer((req,res)=>{
    await p.click('#quick');await p.click('#skip');await p.click('#check');
    const id=await p.evaluate(()=>current.id);
    unavailable=true;
-   await ctx.setOffline(true);
+   // WebKit offline emulation can abort before a service worker gets the navigation.
+   // Both engines also lose their actual network transport at the server.
+   if(engine===chromium)await ctx.setOffline(true);
    await p.reload();await p.click('#resume');
    assert.equal(await p.evaluate(()=>current.id),id);
    await p.click('#skip');await p.click('#check');await p.click('#leave');
@@ -35,7 +37,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await p.locator('.skill').count(),5);
    assert((await p.innerText('#coverage')).startsWith('2 de 1500'));
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   await ctx.setOffline(false);unavailable=false;
+   unavailable=false;if(engine===chromium)await ctx.setOffline(false);
    await p.goto(url+'index.html');assert.equal(await p.evaluate(()=>state.history.length),2);
    console.log('PASS offline reload, assets, resume, analytics and reconnection',engine.name());
   }finally{await browser.close()}
