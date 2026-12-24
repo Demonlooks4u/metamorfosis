@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "Metamorfosis · Verbos de cambio",
+  "short_name": "Metamorfosis",
+  "description": "Practica los verbos de cambio en español y sigue tu progreso sin conexión.",
+  "lang": "es",
+  "display": "standalone",
+  "background_color": "#fbf9f2",
+  "theme_color": "#193831",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

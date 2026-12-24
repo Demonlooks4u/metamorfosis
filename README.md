@@ -1,4 +1,4 @@
-# METAMORFOSIS · 0.5
+# METAMORFOSIS · 0.6
 Independent Spanish grammar training application. The site has no runtime dependencies.
 
 ## First setup
@@ -29,3 +29,8 @@ All 936 previous cards are retained. The 32 new situations each have a typed tas
 All 1000 previous items keep their IDs. The 100 new contexts each support five tasks (selection, interpretation, completion, conditional transformation and imperfect subjunctive). Their shared case ID helps separate variants during practice.
 
 The optional diagnostic samples four skills for each construction, using the existing exam controls. It is an informal learning guide, not a standardized placement test. A completed diagnostic creates a local route ordered by raw score. Each six-item block uses distinct new contexts and emphasizes missed skills. Five unaided correct responses pass a block. Starting a new diagnostic preserves the current route until the new test is completed. JSON exports include the route.
+
+## Release 0.6
+Serve the root over HTTPS or localhost. The manifest, worker and icons use relative paths for GitHub Pages. The entire bank is embedded in index.html. The worker stores only the app shell and static assets, with network-first navigation and cached fallback. Bump the worker release and HTML version together. No user answers are stored in the Cache API. Browser storage may be cleared or isolated between the installed app and a tab. Export progress first and import a copy if needed. Links to external readings require a network connection.
+
+Run node tests/language.cjs for editorial regression checks, then node tests/offline.cjs with Playwright for offline recovery. The language tests check all cards structurally and 1092 morphology keys against fixed paradigms. They do not determine the acceptability of every possible Spanish interpretation. Skill bars use all attempts including skips. The accuracy above the chart excludes skips.

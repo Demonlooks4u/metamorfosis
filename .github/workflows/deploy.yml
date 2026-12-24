@@ -20,16 +20,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Validate bank and session logic
-        run: node tests/validate.cjs
+        run: node tests/validate.cjs && node tests/language.cjs
       - name: Test mobile and desktop browsers
         run: |
           docker run --rm --init --ipc=host -v "$GITHUB_WORKSPACE:/project:ro" \
             mcr.microsoft.com/playwright:v1.51.1-noble \
-            bash -ec "cd /tmp && npm install --no-save --ignore-scripts playwright@1.51.1 && cd /project && NODE_PATH=/tmp/node_modules node tests/mobile.cjs"
+            bash -ec "cd /tmp && npm install --no-save --ignore-scripts playwright@1.51.1 && cd /project && export NODE_PATH=/tmp/node_modules && node tests/mobile.cjs && node tests/offline.cjs"
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp index.html _site/index.html
+          cp index.html sw.js manifest.webmanifest icon-*.png apple-touch-icon.png _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
