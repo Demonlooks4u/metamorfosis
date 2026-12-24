@@ -22,11 +22,11 @@ run("start(items.slice(0,30),'adaptive',25)");assert(run('session.current!==null
 console.log('PASS: 200 unique tasks, accuracy, wrong/correct review, repeated-item resume, exam pool exhaustion, adaptive selection, serialized state.');
 
 // Release 0.3. All eight paradigms and an open-response C1 section.
-assert.equal(bank.items.length,1000);
+assert.equal(bank.items.length,1500);
 for(const v of bank.verbs){
  const group=bank.items.filter(q=>q.verb===v.name);
- assert.equal(group.filter(q=>q.kind==='forma').length,90);
- assert.equal(group.filter(q=>q.level==="C1").length,8);
+ assert.equal(group.filter(q=>q.kind==="forma"&&!q.case).length,90);
+ assert.equal(group.filter(q=>q.level==="C1").length,group.length===190?19:17);
 }
 for(const q of bank.items){
  assert(!q.hint.includes('Construcción objetivo'));
@@ -59,7 +59,7 @@ assert.equal(run('state.history.length'),5);
 // 0.4 course coverage and spaced review boundaries
 for(const v of bank.verbs){
  const group=bank.items.filter(q=>q.verb===v.name);
- assert.equal(group.length,125);
+ assert.equal(group.length,125+group.filter(q=>q.case).length);
  assert.equal(group.filter(q=>q.id.startsWith('scene-')).length,8);
 }
 run("state=blank();state.history=[{id:items[0].id,at:0,ok:true,answer:'test'}]");
@@ -70,4 +70,22 @@ assert.equal(run('dueList(4*86400000-1).length'),0);
 assert.equal(run('dueList(4*86400000).length'),1);
 run('state.history.push({...state.history[0],at:4*86400000,hints:1})');
 assert.equal(run('dueList(4*86400000).length'),1);
-console.log('PASS 0.4: 1000 tasks and review intervals');
+console.log('PASS 0.4 regression: 1500 tasks and review intervals');
+
+// 0.5 — balanced diagnostic, persisted scores, independent lesson threshold
+for(let i=0;i<20;i++){
+ const sample=run('assessment()');
+ assert.equal(sample.length,32);
+ assert.equal(new Set(sample.map(x=>x.id)).size,32);
+ for(const v of bank.verbs)assert.equal(new Set(sample.filter(x=>x.verb===v.name).map(q=>q.kind)).size,4);
+}
+run("state=blank();beginPath();for(let i=0;i<32;i++){selected=current.answer;$('#answer').value=current.answer;check(current.verb==='hacerse');check()}");
+assert.equal(run('ranked()[0].name'),'hacerse');
+assert.equal(run('state.history.length'),32);
+assert(run('validState(JSON.parse(localStorage.getItem(KEY)))'));
+assert(run('ranked().every(b=>new Set(lesson(b).map(q=>q.case)).size===6)'));
+run("beginPath();for(let i=0;i<6;i++){session.hints=1;selected=current.answer;$('#answer').value=current.answer;check();check()}");
+assert.equal(run('ranked()[0].best'),0);
+run("for(let i=0;i<8;i++){beginPath();for(let j=0;j<6;j++){selected=current.answer;$('#answer').value=current.answer;check();check()}}");
+assert(run("state.route.blocks.every(n=>n===6)"));
+console.log('PASS 0.5 diagnostic and eight lessons');

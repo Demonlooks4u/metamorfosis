@@ -67,6 +67,19 @@ for(const engine of [chromium,webkit]){
     await p.click('#quick');assert.equal(await p.evaluate(()=>session.limit),10);
     assert.deepEqual(errors,[]);
    }
+   if(width===320||width===1280){
+    await p.evaluate(()=>{state=blank();save()});await p.reload();
+    await p.click('#pathGo');assert(await p.isHidden('#support'));
+    await p.click('#skip');await p.click('#check');await p.reload();
+    await p.click('#pathGo');assert.equal(await p.evaluate(()=>session.results.length),1);
+    await p.evaluate(()=>{for(let i=1;i<32;i++){selected=current.answer;$('#answer').value=current.answer;check();check()}});
+    await p.click('#openPath');await fit();
+    assert.equal(await p.locator('.pathRow').count(),8);
+    await p.click('#pathGo');assert.equal(await p.evaluate(()=>session.limit),6);
+    await p.evaluate(()=>{for(let i=0;i<6;i++){selected=current.answer;$('#answer').value=current.answer;check();check()}});
+    await p.reload();assert((await p.innerText('#pathTitle')).includes('1 / 8'));
+    assert.deepEqual(errors,[]);
+   }
   }finally{await ctx.close()}
  }}finally{await browser.close()}
 }})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());

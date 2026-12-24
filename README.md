@@ -1,4 +1,4 @@
-# METAMORFOSIS · 0.4
+# METAMORFOSIS · 0.5
 Independent Spanish grammar training application. The site has no runtime dependencies.
 
 ## First setup
@@ -14,7 +14,7 @@ Independent Spanish grammar training application. The site has no runtime depend
 - The source file has version metadata in the head and footer. Increment it for each approved release.
 - Run node tests/validate.cjs before committing. Browser tests: npm install --no-save --ignore-scripts playwright@1.51.1; npx playwright install --with-deps chromium webkit; node tests/mobile.cjs.
 - Do not publish if tests fail. Review workflow logs and verify the live version.
-- Existing bank: 1000 exercises; authored examples only. References in the Grammar tab are for consultation, not copied exercises. For corpus imports track item ID, author, license, URL, changes, and use only materials with reuse/adaptation rights. Maintain stable identifiers.
+- Existing bank: 1500 exercises; authored examples only. References in the Grammar tab are for consultation, not copied exercises. For corpus imports track item ID, author, license, URL, changes, and use only materials with reuse/adaptation rights. Maintain stable identifiers.
 - Do not store users' progress or tokens in the repository. Student progress stays in their browser.
 
 ## Release 0.3
@@ -24,3 +24,8 @@ Exams are self-assessments. Results stay in the local session until completion. 
 
 ## Release 0.4
 All 936 previous cards are retained. The 32 new situations each have a typed task and an interpretation task. Each construction has 125 tasks. Grammar comparisons are ungraded. The ten-question shortcut uses all levels. Dashboard periods use local calendar days. With at least three attempts for a construction, the recommendation selects the lowest share of unaided successes, counting omissions. The full-history activity chart shows the latest 30 days. Review uses the latest result per ID, with up to 20 due cards per session. A hint, omission or mistake resets the interval. Nothing is sent to an analytics server.
+
+## Release 0.5
+All 1000 previous items keep their IDs. The 100 new contexts each support five tasks (selection, interpretation, completion, conditional transformation and imperfect subjunctive). Their shared case ID helps separate variants during practice.
+
+The optional diagnostic samples four skills for each construction, using the existing exam controls. It is an informal learning guide, not a standardized placement test. A completed diagnostic creates a local route ordered by raw score. Each six-item block uses distinct new contexts and emphasizes missed skills. Five unaided correct responses pass a block. Starting a new diagnostic preserves the current route until the new test is completed. JSON exports include the route.
