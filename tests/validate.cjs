@@ -1,0 +1,22 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');const html=fs.readFileSync('index.html','utf8');
+const parts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
+assert.equal(parts.length,2);
+const data=parts[0][1],code=parts[1][1];
+const bank=JSON.parse(data);
+assert(bank.items.length>=679);
+assert.equal(new Set(bank.items.map(q=>q.id)).size,bank.items.length);
+for(const q of bank.items){assert(q.answer&&q.prompt&&q.explain);if(q.options)assert(q.options.includes(q.answer))}
+
+let stored={};function el(){return {hidden:false,value:'',textContent:'',innerHTML:'',style:{},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},setAttribute(){},replaceChildren(){this.children=[]},append(...a){this.children.push(...a)},focus(){},blur(){},click(){this.onclick?.()},offsetWidth:0,tagName:'BUTTON'}}
+let els=new Map();const get=s=>{if(!els.has(s))els.set(s,el());return els.get(s)};get('#data').textContent=data;get('#level').value='all';get('#kind').value='all';get('#length').value='200';get('#mode').value='intensive';let nav=['practice','study','review','stats'].map(page=>Object.assign(el(),{dataset:{page}})),checks=JSON.parse(data).verbs.map(v=>Object.assign(el(),{value:v.name,checked:true}));
+const ctx={console,document:{body:el(),querySelector:get,querySelectorAll:s=>s==='.nav button'?nav:s==='#verbList input:checked'?checks.filter(x=>x.checked):s==='#verbList input'?checks:s==='.option'?get('#options').children:s==='#level,#length,#mode,#kind,#verbList input'?[get('#level'),get('#length'),get('#mode'),get('#kind'),...checks]:[],createElement:el,addEventListener(){}},window:{matchMedia:()=>({matches:false}),scrollTo(){}},localStorage:{getItem:k=>stored[k]||null,setItem:(k,v)=>stored[k]=v},confirm:()=>true,Date,Math,setTimeout};vm.createContext(ctx);vm.runInContext(code,ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert.equal(run('items.length'),bank.items.length);
+run("start(filtered(),'intensive',200)");
+for(let i=0;i<200;i++){run("if(current.options){selected=current.answer}else{$('#answer').value=current.answer}check()");assert.equal(run('session.results.at(-1).status'),'correct');run('check()')}
+assert.equal(run('session.finished'),true);assert.equal(run('session.results.length'),200);assert.equal(run('new Set(session.results.map(r=>r.id)).size'),200);assert.equal(run('statsFor().correct'),200);assert.equal(run('validState(JSON.parse(localStorage.getItem(KEY)))'),true);
+run("start([items[0]],'intensive',3);if(current.options)selected='wrong';else $('#answer').value='wrong';check()");assert.equal(run('pending().length'),1);run('check();showSetup()');get('#resume').onclick();assert.equal(run('answered'),false);
+run("if(current.options)selected=current.answer;else $('#answer').value=current.answer;check()");assert.equal(run('pending().length'),0);
+run("start([items[0]],'exam',25);if(current.options)selected=current.answer;else $('#answer').value=current.answer;check();check()");assert.equal(run('session.finished'),true);assert.equal(run('session.results.length'),1);
+run("start(items.slice(0,30),'adaptive',25)");assert(run('session.current!==null'));assert.equal(run('validState(state)'),true);
+console.log('PASS: 200 unique tasks, accuracy, wrong/correct review, repeated-item resume, exam pool exhaustion, adaptive selection, serialized state.');

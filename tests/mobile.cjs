@@ -1,0 +1,20 @@
+const { chromium, webkit } = require('playwright');
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs');
+const server=http.createServer((req,res)=>{if(req.url!=='/'){res.writeHead(404);return res.end()}res.setHeader('content-type','text/html; charset=utf-8');res.end(fs.readFileSync('index.html'))});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port;
+for(const engine of [chromium,webkit]){
+ const browser=await engine.launch();
+ try{for(const width of [320,390,768,1280]){
+  const mobile=width<650;const ctx=await browser.newContext({viewport:{width,height:mobile?700:900},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1});
+  try{const p=await ctx.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);
+   const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow '+width);
+   await fit();await p.selectOption('#kind','forma');await p.selectOption('#length','25');await p.click('#start');await fit();
+   if(mobile)assert(await p.locator('body').evaluate(e=>e.classList.contains('training-mobile')));
+   await p.locator('#accentKeys button').first().click();assert.equal(await p.locator('#answer').inputValue(),'á');
+   await p.fill('#answer',await p.evaluate(()=>current.answer));await p.click('#check');await p.locator('#feedback').waitFor({state:'visible'});assert((await p.locator('#feedback').innerText()).includes('Correcto'));await fit();
+   await p.click('#check');await p.click('#leave');await p.reload();assert(await p.locator('#resume').isVisible());await p.click('#resume');await fit();
+   await p.fill('#answer','incorrecto');await p.click('#check');await p.click('#leave');await p.locator('[data-page=review]').click();assert((await p.locator('#reviewCount').innerText()).startsWith('1'));await fit();await p.locator('[data-page=stats]').click();await fit();assert.equal(errors.length,0,errors.join('\n'));
+   console.log('PASS',engine.name(),width);
+  }finally{await ctx.close()}
+ }}finally{await browser.close()}
+}})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
