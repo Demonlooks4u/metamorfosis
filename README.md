@@ -1,4 +1,4 @@
-# METAMORFOSIS · 0.6.2
+# METAMORFOSIS · 0.6.3
 Independent Spanish grammar training application. The site has no runtime dependencies.
 
 ## First setup
@@ -42,3 +42,10 @@ Before release, run node tests/validate.cjs and node tests/language.cjs, then no
 
 ## 0.6.2 interface
 The main action starts ten mixed questions or resumes the unfinished session. Personalizar práctica exposes the original controls. Menú contains navigation, the learning path and installation help. A+ toggles larger text and remembers the preference locally. Tildes y ñ opens the on-screen accent keys. No exercise or scoring changes.
+
+## 0.6.3 progressive practice
+Empezar práctica starts a ten-question set. Personalizar práctica retains the 1500 original IDs and CEFR filters. The new es-ES track uses 48 authored situations in four formats and 12 two-gap texts (204 additional task IDs, 60 distinct contexts). Multiple choice starts with one tense, then contrasts two. Typed answers begin with the infinitive visible, then use context alone. The final step scores both gaps together and identifies the missed gap. The text is grouped under the first target verb in analytics. Accepted answers are curated, not exhaustive.
+
+At the end of each set the last ten unassisted attempts since the previous assessment determine the step. Skips without help count as misses. 9–10 advance, 7–8 maintain, 5–6 reinforce weaker verbs and 0–4 move back one step within bounds. Hints exclude an attempt from placement. Viewing the solution also scores zero. Review sessions do not affect placement. Progress is optional in v1 saves, so earlier sessions can resume.
+
+The vocabulary check flags selected regional terms for editorial review. It does not certify every utterance. The exercises are original examples. Reopen online to update the offline cache. To roll back, restore 21d003b in a new commit after exporting progress. The previous version cannot read new question IDs.

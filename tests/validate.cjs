@@ -89,3 +89,29 @@ assert.equal(run('ranked()[0].best'),0);
 run("for(let i=0;i<8;i++){beginPath();for(let j=0;j<6;j++){selected=current.answer;$('#answer').value=current.answer;check();check()}}");
 assert(run("state.route.blocks.every(n=>n===6)"));
 console.log('PASS 0.5 diagnostic and eight lessons');
+
+// 0.6.3. The five steps are independent of the CEFR filters.
+assert(run('byId.size===1704 && ramp.length===204'));
+assert(run('ramp.every(q=>q.hint===(q.stage===3?q.verb:"") && q.clues.every(Boolean) && (!q.options || (new Set(q.options).size===(q.stage===1?3:4)&&q.options.filter(x=>accepts(q,x)).length===1)))'));
+assert(run('ramp.filter(q=>q.stage===1).every((q,i)=>q.options.every(x=>paradigms[Math.floor(i/8)].includes(x)))'));
+assert(run("accepts(byId.get('step-4-6'),'se transformó en') && !accepts(byId.get('step-3-6'),'se transformó en')"));
+run('state=blank()');
+const round=(correct,hinted=0)=>run(`runStep();for(let i=0;i<10;i++){
+ if(i<${hinted})$('#hintBtn').onclick();
+ selected=current.answer;
+ [$('#answer').value,$('#second').value='']=current.answer.split(' / ');
+ check(i>=${correct});check()
+}`);
+for(const [score,next] of [[9,2],[8,2],[6,2],[4,1],[10,2],[10,3],[10,4],[10,5],[10,5]]){
+ round(score);
+ assert.equal(run('progression().stage'),next);
+ assert.equal(run('new Set(session.used).size'),10);
+ if(score===6)assert(run('progression().weak.length>0'));
+ assert(run('validState(JSON.parse(localStorage.getItem(KEY)))'));
+}
+run('state=blank()');round(10,1);
+assert(run('progression().stage===1 && progression().window.length===9'));
+round(10,9);assert.equal(run('progression().stage'),2);
+run("start([byId.get('step-4-6')],'review',1);for(let i=0;i<4;i++)$('#hintBtn').onclick();$('#answer').value=current.answer;check();check()");
+assert(run('!state.history.at(-1).ok && pending().length===1 && validState(state)'));
+console.log('PASS 0.6.3 progression, hints, variants, stories and scoring');

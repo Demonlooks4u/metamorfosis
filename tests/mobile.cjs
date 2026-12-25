@@ -67,6 +67,14 @@ for(const engine of [chromium,webkit]){
     await p.click('#due');assert.equal(await p.evaluate(()=>current.id),'scene-ponerse-0');
     await p.click('#skip');await p.click('#check');await p.click('#again');
     await p.click('#quick');assert.equal(await p.evaluate(()=>session.limit),10);
+    assert.equal(await p.locator('.option').count(),3);await fit();
+    assert.equal(await p.innerText('#cue'),'');
+    await p.evaluate(()=>{state=blank();state.progression={stage:5,window:[],weak:[]};runStep()});
+    const pair=await p.evaluate(()=>current.answer.split(' / '));
+    await p.fill('#answer',pair[0]);assert(await p.isDisabled('#check'));
+    await p.fill('#second',pair[1]);await fit();await p.click('#check');
+    assert((await p.innerText('#feedback')).includes('Correcto'));await fit();
+    await p.reload();await p.click('#resume');assert.equal(await p.inputValue('#second'),pair[1]);
     assert.deepEqual(errors,[]);
    }
    if(width===320||width===1280){

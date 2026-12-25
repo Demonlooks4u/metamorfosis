@@ -35,7 +35,7 @@ const server=http.createServer((req,res)=>{
    await p.click('#skip');await p.click('#check');await p.click('#leave');
    if(await p.isHidden('#menu'))await p.click('#menuToggle');await p.click('[data-page=stats]');
    assert.equal(await p.locator('.skill').count(),5);
-   assert((await p.innerText('#coverage')).startsWith('2 de 1500'));
+   assert((await p.innerText('#coverage')).startsWith('2 de 1704'));
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    unavailable=false;if(engine===chromium)await ctx.setOffline(false);
    await p.goto(url+'index.html');assert.equal(await p.evaluate(()=>state.history.length),2);

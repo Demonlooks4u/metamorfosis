@@ -62,3 +62,18 @@ assert(byId.get('hacerse-ctx-4').also['pasar a ser']);
 assert(byId.get('advanced-3').also['se habría hecho']);
 const version=html.match(/<meta name="version" content="([^"]+)"/)[1];
 assert(require('node:fs').readFileSync('sw.js','utf8').includes("prefix+'"+version+"'"));
+
+const {situations,stories}=JSON.parse(html.match(/application\/json">(.*?)<\/script>/)[1]);
+assert.equal(situations.length,48);
+assert.equal(stories.length,12);
+for(const [prompt,meaning] of situations){
+ assert.equal(prompt.split('___').length,2);
+ assert(meaning);
+}
+for(const [prompt,a,b,meaning] of stories){
+ assert(prompt.includes('[1]')&&prompt.includes('[2]')&&a&&b&&meaning);
+}
+const content=JSON.stringify([items,situations,stories]);
+assert(!/\b(computadoras?|celulares?|carros?|manejar el auto|boleto de autobús|ustedes tienen que tomar el bus|platicar|ahorita|vos sos|vos tenés)\b/iu.test(content));
+assert(situations.filter(([prompt])=>prompt.includes('vosotros')).length>=16);
+console.log('PASS Spain vocabulary screen and 60 progressive contexts');
